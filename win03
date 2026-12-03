@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" >
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 渠道配置加载完成前使用透明图标，避免先闪出任意其他渠道的 favicon。 -->
+    <link id="app-favicon" rel="icon" href="/channels/win03/assets/favicon.ico?v=416fa8fd6a7c" />
+    <link id="app-apple-touch-icon" rel="apple-touch-icon" href="/channels/win03/assets/logo-320.png?v=416fa8fd6a7c" />
+    <link id="app-icon-32" rel="icon" sizes="32x32" href="/channels/win03/assets/logo-320.png?v=416fa8fd6a7c">
+    <link id="app-icon-16" rel="icon" sizes="16x16" href="/channels/win03/assets/logo-320.png?v=416fa8fd6a7c">
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+      
+    />
+    <meta name="format-detection" content="telephone=no, email=no, date=no, address=no" />
+    <!-- 发布脚本会在部署切换前写入当前渠道标题，保证浏览器解析 HTML 的第一帧就是正确渠道。 -->
+    <title>win03</title>
+    <script>
+      // 部署时替换为当前渠道的完整 brand.json；运行时初始化放在 src/utils/appConfig.ts。
+      window.__DEPLOY_BRAND__ = {"id":"win03","name":"Win03","title":"win03","tagline":"","ui":"legacy","colorScheme":"light","smsAppName":"Win SMS","apkName":"winClub-1.0.0.apk","assets":{"logo":"/channels/win03/assets/logo-512.png?v=416fa8fd6a7c","favicon":"/channels/win03/assets/favicon.ico?v=416fa8fd6a7c","touchIcon":"/channels/win03/assets/logo-320.png?v=416fa8fd6a7c","homeHero":"/channels/win03/assets/logo-512.png?v=416fa8fd6a7c","loginHero":"/channels/win03/assets/logo-512.png?v=416fa8fd6a7c","pageHero":"/channels/win03/assets/logo-512.png?v=416fa8fd6a7c","pwaIcon":"/channels/win03/assets/logo-512.png?v=416fa8fd6a7c","taskGenericIcon":"/channels/win03/assets/64.png?v=df8bbb195072","wsManualIcon":"/channels/win03/assets/32.png?v=761c2613fcc0"},"theme":{"primary":"#d40104","primary2":"#ff8400","accent":"#ff303d","page":"#f2f2f2","surface":"#ffffff","surface2":"#f5f5f5","text":"#1a1a1a","textMuted":"#777777","border":"#eeeeee","buttonText":"#ffffff","navBackground":"#ffffff","navMuted":"#777777","gradient":"linear-gradient(310deg, #ff8400 0%, #ff303d 100%)","shadow":"0 4px 12px rgba(255, 92, 47, 0.25)"}}; // JENKINS_DEPLOY_BRAND
+    </script>
+    <script type="module" crossorigin src="/assets/index-U4DBvnwJ.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-ui-BdAtI3lW.js">
+    <link rel="modulepreload" crossorigin href="/assets/vue-i18n-DvQ4RaPZ.js">
+    <link rel="modulepreload" crossorigin href="/assets/i18n-AtH4xysm.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-vue-CindRqRy.js">
+    <link rel="modulepreload" crossorigin href="/assets/router-BfeNHnDL.js">
+    <link rel="modulepreload" crossorigin href="/assets/_plugin-vue_export-helper-DgLP3hnZ.js">
+    <link rel="modulepreload" crossorigin href="/assets/facebookPixel-BO2v7hIO.js">
+    <link rel="stylesheet" crossorigin href="/assets/vendor-ui-CtTAqLFF.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-ByqCCCcI.css">
+  </head>
+  <body >
+    <div id="app" class="app"></div>
+    <!-- 渠道埋点由 brand.json 配置，应用识别渠道后再按需加载，index.html 不写死渠道或 Pixel ID。 -->
+<!-- 客服 -->
+<!-- <script>
+  (function ensureImTokenInPageUrl() {
+      const defaultToken = 'zL8hdGTEze68CSRN3jAz0PvbBlp0zaqe';
+      const url = new URL(window.location.href);
+      if (!url.searchParams.get('token')) {
+          url.searchParams.set('token', defaultToken);
+          // SDK 从页面 URL 读取 token，因此在加载 SDK 前补齐到地址栏
+          window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+  })();
+</script> -->
+<!-- <script src="https://download.financeforge.win/multichat/im/sdk/v6/mchatSdk.js"></script> -->
+<script>
+  (function hideImTokenFromUrl() {
+      const url = new URL(window.location.href);
+      if (!url.searchParams.get('token')) return;
+      // SDK 已加载后，清理地址栏里的 token，避免长期暴露
+      url.searchParams.delete('token');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  })();
+</script>
+    <script>
+      window.onload = function () {
+        document.addEventListener('touchstart', function (event) {
+          if (event.touches.length > 1) {
+            event.preventDefault();
+          }
+        });
+
+        var lastTouchEnd = 0;
+
+        document.addEventListener(
+          'touchend',
+          function (event) {
+            var now = new Date().getTime();
+            if (now - lastTouchEnd <= 300) {
+              event.preventDefault();
+            }
+
+            lastTouchEnd = now;
+          },
+          false,
+        );
+
+        document.addEventListener('gesturestart', function (event) {
+          event.preventDefault();
+        });
+//         const baseRatio = window.devicePixelRatio;
+
+// function fixZoom() {
+//   const ratio = window.devicePixelRatio;
+//   const scale = baseRatio / ratio;
+
+//   document.body.style.transform = `scale(${scale})`;
+//   document.body.style.transformOrigin = '0 0';
+// }
+
+// window.addEventListener('resize', fixZoom);
+// fixZoom();
+
+      };
+    </script>
+    <style>*{margin:0;padding:0}html{background-color:#f6f6f6;height:100%;min-height:100%;font-size:1px;overflow:hidden}body{box-sizing:border-box;touch-action:manipulation;max-width:460px;height:100%;min-height:100%;margin:0 auto;position:relative;overflow:hidden}.var--box{max-width:460px!important;margin:0 auto!important}::-webkit-scrollbar{width:1px;height:1px}::-webkit-scrollbar-track{background:#f1f1f1;border-radius:1px}::-webkit-scrollbar-thumb{background:#888;border-radius:1px}::-webkit-scrollbar-thumb:hover{background:#555}#app{width:100%;height:100%;min-height:0;position:relative;overflow:hidden}</style>
+  <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a64240851d080782',t:'MTc5NjI5NzU1OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a64240851d080782',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+  
+
+</html>
