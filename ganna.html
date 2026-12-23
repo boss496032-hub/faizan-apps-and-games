@@ -1,90 +1,101 @@
 <!DOCTYPE html>
-<html lang="ur">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ganna Hisab Kitab</title>
+<html lang="ur"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ganna Mazdoor Hisab</title>
 <style>
-body{font-family:Arial;background:#eef7ee;margin:0;padding:15px}
-h1{text-align:center;color:#176b2c}
-.card{background:#fff;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #ccc}
-input,button{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px;font-size:16px;box-sizing:border-box}
+body{font-family:Arial;background:#eef7ee;margin:0;padding:12px}
+h1,h2{text-align:center;color:#176b2c}
+.card{background:#fff;padding:14px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #ccc}
+input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px;font-size:16px;box-sizing:border-box}
 button{background:#1a8a3a;color:#fff;border:0;font-weight:bold}
-.del{background:#c62828}.wa{background:#25D366}.print{background:#333}
-.total{font-size:18px;font-weight:bold;color:#176b2c}
-</style>
-</head>
-<body>
-<h1>🌾 Ganna Hisab Kitab</h1>
+.del{background:#c62828}.wa{background:#25D366}
+.hazir{background:#1a8a3a}.absent{background:#c62828}.half{background:#f39c12}
+.row{display:flex;gap:6px}.row button{flex:1}
+.total{font-weight:bold;color:#176b2c;font-size:17px}
+</style></head><body>
+<h1>🌾 Ganna Mazdoor Hisab</h1>
 
-<div class="card">
-<input id="name" placeholder="Kisan ka naam *">
-<input id="village" placeholder="Gaon">
+<div class="card"><h2>1. Thekedar / Mazdoor Add Karo</h2>
+<input id="name" placeholder="Naam *">
 <input id="phone" placeholder="Mobile number">
-<input id="date" type="date">
-<input id="trolley" placeholder="Trolley / Truck number">
-<input id="weight" type="number" placeholder="Wazan (Maund) *">
-<input id="rate" type="number" placeholder="Rate per Maund (Rs) *">
-<input id="katoti" type="number" placeholder="Katoti (Maund)">
-<input id="kiraya" type="number" placeholder="Kiraya (Rs)">
-<input id="mazdoori" type="number" placeholder="Mazdoori (Rs)">
-<input id="advance" type="number" placeholder="Advance liya (Rs)">
-<input id="paid" type="number" placeholder="Paisay diye (Rs)">
-<button onclick="add()">➕ Load Add Karo</button>
-</div>
+<input id="village" placeholder="Gaon">
+<select id="type"><option>Mazdoor</option><option>Thekedar</option></select>
+<input id="thekedar" placeholder="Thekedar ka naam (mazdoor ke liye)">
+<input id="rate" type="number" placeholder="Ek din ki mazdoori Rs *">
+<button onclick="addWorker()">➕ Add Karo</button></div>
 
-<div class="card">
-<input id="search" placeholder="🔍 Kisan ke naam se search karo" oninput="show()">
+<div class="card"><h2>2. Aaj Ki Hazri</h2>
+<input id="hdate" type="date">
+<input id="trolley" type="number" placeholder="Aaj kitni trolley load ki?">
+<div id="hazriList"></div></div>
+
+<div class="card"><h2>3. Paisay Do / Advance</h2>
+<select id="payName"></select>
+<input id="payDate" type="date">
+<input id="amount" type="number" placeholder="Kitne paisay diye Rs">
+<input id="note" placeholder="Note: advance / kharcha / tankhwah">
+<button onclick="addPay()">💰 Paisay Save Karo</button></div>
+
+<div class="card"><h2>4. Sab Ka Hisab</h2>
+<input id="search" placeholder="🔍 Naam search karo" oninput="show()">
 <div class="total" id="grand"></div>
-<button class="print" onclick="window.print()">🖨️ Print Karo</button>
-<button onclick="csv()">📥 Excel / CSV Download</button>
-</div>
-
+<button onclick="window.print()">🖨️ Print Karo</button></div>
 <div id="list"></div>
 
 <script>
-let data=JSON.parse(localStorage.getItem('ganna')||'[]');
-date.value=new Date().toISOString().slice(0,10);
+let workers=JSON.parse(localStorage.getItem('workers')||'[]');
+let hazri=JSON.parse(localStorage.getItem('hazri')||'[]');
+let pays=JSON.parse(localStorage.getItem('pays')||'[]');
+hdate.value=payDate.value=new Date().toISOString().slice(0,10);
 const v=id=>document.getElementById(id).value;
-const n=id=>Number(v(id))||0;
+const save=()=>{localStorage.setItem('workers',JSON.stringify(workers));localStorage.setItem('hazri',JSON.stringify(hazri));localStorage.setItem('pays',JSON.stringify(pays))};
 
-function add(){
- if(!v('name')||!n('weight')||!n('rate'))return alert('Naam, wazan aur rate lazmi hai');
- let saf=n('weight')-n('katoti');
- let total=saf*n('rate');
- let kharcha=n('kiraya')+n('mazdoori')+n('advance')+n('paid');
- data.unshift({name:v('name'),village:v('village'),phone:v('phone'),date:v('date'),
- trolley:v('trolley'),weight:n('weight'),rate:n('rate'),katoti:n('katoti'),
- kiraya:n('kiraya'),mazdoori:n('mazdoori'),advance:n('advance'),paid:n('paid'),
- saf,total,baki:total-kharcha});
- localStorage.setItem('ganna',JSON.stringify(data));
- alert('Hisab save ho gaya'); show();
+function addWorker(){
+ if(!v('name')||!v('rate'))return alert('Naam aur mazdoori lazmi hai');
+ workers.push({name:v('name'),phone:v('phone'),village:v('village'),type:v('type'),thekedar:v('thekedar'),rate:+v('rate')});
+ save();show();alert('Add ho gaya');
+}
+function mark(name,status){
+ hazri=hazri.filter(h=>!(h.name==name&&h.date==v('hdate')));
+ hazri.push({name,date:v('hdate'),status,trolley:+v('trolley')||0});
+ save();show();
+}
+function addPay(){
+ if(!v('payName')||!v('amount'))return alert('Naam aur paisay likho');
+ pays.push({name:v('payName'),date:v('payDate'),amount:+v('amount'),note:v('note')});
+ save();show();alert('Paisay save ho gaye');
 }
 function show(){
- let q=v('search').toLowerCase(),tw=0,tb=0,html='';
- data.forEach((d,i)=>{
-  if(!d.name.toLowerCase().includes(q))return;
-  tw+=d.saf; tb+=d.baki;
-  let msg=`*Ganna Hisab*%0A Naam: ${d.name}%0A Wazan: ${d.weight} maund%0A Katoti: ${d.katoti}%0A Saf: ${d.saf} maund%0A Rate: Rs${d.rate}%0A Total: Rs${d.total}%0A Baki: Rs${d.baki}`;
-  html+=`<div class="card"><b>${d.name}</b> (${d.village})<br>
-  📅 ${d.date} | 🚜 ${d.trolley}<br>
-  Wazan: ${d.weight} - Katoti ${d.katoti} = <b>${d.saf} maund</b><br>
-  Rate: Rs${d.rate} | Total: <b>Rs${d.total}</b><br>
-  Kiraya: ${d.kiraya} | Mazdoori: ${d.mazdoori}<br>
-  Advance: ${d.advance} | Diye: ${d.paid}<br>
-  <span class="total">Baki dene: Rs${d.baki}</span>
-  <button class="wa" onclick="window.open('https://wa.me/${d.phone}?text=${msg}')">WhatsApp Bhejo</button>
-  <button class="del" onclick="del(${i})">Delete</button></div>`;
- });
- list.innerHTML=html||'<div class="card">Koi hisab nahi hai</div>';
- grand.innerText=`Total Saf Wazan: ${tw} maund | Total Baki: Rs${tb}`;
+ payName.innerHTML=workers.map(w=>`<option>${w.name}</option>`).join('');
+ hazriList.innerHTML=workers.map(w=>{
+  let h=hazri.find(x=>x.name==w.name&&x.date==v('hdate'));
+  return `<div class="card"><b>${w.name}</b> (${w.type}) ${h?' - '+h.status:''}
+  <div class="row">
+  <button class="hazir" onclick="mark('${w.name}','Hazir')">✔ Hazir</button>
+  <button class="half" onclick="mark('${w.name}','Aadha Din')">½ Aadha</button>
+  <button class="absent" onclick="mark('${w.name}','Absent')">✘ Absent</button>
+  </div></div>`}).join('')||'Pehle mazdoor add karo';
+
+ let q=v('search').toLowerCase(),totalBaki=0;
+ list.innerHTML=workers.filter(w=>w.name.toLowerCase().includes(q)).map((w,i)=>{
+  let hs=hazri.filter(h=>h.name==w.name);
+  let hazir=hs.filter(h=>h.status=='Hazir').length;
+  let half=hs.filter(h=>h.status=='Aadha Din').length;
+  let absent=hs.filter(h=>h.status=='Absent').length;
+  let kamaya=(hazir*w.rate)+(half*w.rate/2);
+  let liye=pays.filter(p=>p.name==w.name).reduce((s,p)=>s+p.amount,0);
+  let baki=kamaya-liye; totalBaki+=baki;
+  let msg=`*Mazdoor Hisab*%0A${w.name}%0AHazir: ${hazir} din, Aadha: ${half}, Absent: ${absent}%0AKamaya: Rs${kamaya}%0ALiye: Rs${liye}%0ABaki: Rs${baki}`;
+  return `<div class="card"><b>${w.name}</b> - ${w.type}<br>
+  Gaon: ${w.village} | Mobile: ${w.phone}<br>
+  Thekedar: ${w.thekedar||'-'} | Mazdoori: Rs${w.rate}/din<br>
+  ✔ Hazir: ${hazir} | ½ Aadha: ${half} | ✘ Absent: ${absent}<br>
+  Kamaya: Rs${kamaya} | Liye: Rs${liye}<br>
+  <span class="total">Baki dene: Rs${baki}</span>
+  <button class="wa" onclick="window.open('https://wa.me/${w.phone}?text=${msg}')">WhatsApp Hisab Bhejo</button>
+  <button class="del" onclick="if(confirm('Delete?')){workers.splice(${i},1);save();show()}">Delete</button></div>`;
+ }).join('');
+ grand.innerText='Sab mazdooron ke total baki: Rs'+totalBaki;
 }
-function del(i){if(confirm('Delete kar dun?')){data.splice(i,1);localStorage.setItem('ganna',JSON.stringify(data));show()}}
-function csv(){
- let s='Naam,Gaon,Date,Wazan,Katoti,Saf,Rate,Total,Baki\n'+data.map(d=>[d.name,d.village,d.date,d.weight,d.katoti,d.saf,d.rate,d.total,d.baki].join(',')).join('\n');
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s]));a.download='ganna-hisab.csv';a.click();
-}
-show();
-</script>
-</body>
-</html>
+hdate.onchange=show; show();
+</script></body></html>
