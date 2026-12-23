@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ganna Hisab Kitab</title>
+<style>
+body{font-family:Arial;background:#eef7ee;margin:0;padding:15px}
+h1{text-align:center;color:#176b2c}
+.card{background:#fff;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 8px #ccc}
+input,button{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px;font-size:16px;box-sizing:border-box}
+button{background:#1a8a3a;color:#fff;border:0;font-weight:bold}
+.del{background:#c62828}.wa{background:#25D366}.print{background:#333}
+.total{font-size:18px;font-weight:bold;color:#176b2c}
+</style>
+</head>
+<body>
+<h1>🌾 Ganna Hisab Kitab</h1>
+
+<div class="card">
+<input id="name" placeholder="Kisan ka naam *">
+<input id="village" placeholder="Gaon">
+<input id="phone" placeholder="Mobile number">
+<input id="date" type="date">
+<input id="trolley" placeholder="Trolley / Truck number">
+<input id="weight" type="number" placeholder="Wazan (Maund) *">
+<input id="rate" type="number" placeholder="Rate per Maund (Rs) *">
+<input id="katoti" type="number" placeholder="Katoti (Maund)">
+<input id="kiraya" type="number" placeholder="Kiraya (Rs)">
+<input id="mazdoori" type="number" placeholder="Mazdoori (Rs)">
+<input id="advance" type="number" placeholder="Advance liya (Rs)">
+<input id="paid" type="number" placeholder="Paisay diye (Rs)">
+<button onclick="add()">➕ Load Add Karo</button>
+</div>
+
+<div class="card">
+<input id="search" placeholder="🔍 Kisan ke naam se search karo" oninput="show()">
+<div class="total" id="grand"></div>
+<button class="print" onclick="window.print()">🖨️ Print Karo</button>
+<button onclick="csv()">📥 Excel / CSV Download</button>
+</div>
+
+<div id="list"></div>
+
+<script>
+let data=JSON.parse(localStorage.getItem('ganna')||'[]');
+date.value=new Date().toISOString().slice(0,10);
+const v=id=>document.getElementById(id).value;
+const n=id=>Number(v(id))||0;
+
+function add(){
+ if(!v('name')||!n('weight')||!n('rate'))return alert('Naam, wazan aur rate lazmi hai');
+ let saf=n('weight')-n('katoti');
+ let total=saf*n('rate');
+ let kharcha=n('kiraya')+n('mazdoori')+n('advance')+n('paid');
+ data.unshift({name:v('name'),village:v('village'),phone:v('phone'),date:v('date'),
+ trolley:v('trolley'),weight:n('weight'),rate:n('rate'),katoti:n('katoti'),
+ kiraya:n('kiraya'),mazdoori:n('mazdoori'),advance:n('advance'),paid:n('paid'),
+ saf,total,baki:total-kharcha});
+ localStorage.setItem('ganna',JSON.stringify(data));
+ alert('Hisab save ho gaya'); show();
+}
+function show(){
+ let q=v('search').toLowerCase(),tw=0,tb=0,html='';
+ data.forEach((d,i)=>{
+  if(!d.name.toLowerCase().includes(q))return;
+  tw+=d.saf; tb+=d.baki;
+  let msg=`*Ganna Hisab*%0A Naam: ${d.name}%0A Wazan: ${d.weight} maund%0A Katoti: ${d.katoti}%0A Saf: ${d.saf} maund%0A Rate: Rs${d.rate}%0A Total: Rs${d.total}%0A Baki: Rs${d.baki}`;
+  html+=`<div class="card"><b>${d.name}</b> (${d.village})<br>
+  📅 ${d.date} | 🚜 ${d.trolley}<br>
+  Wazan: ${d.weight} - Katoti ${d.katoti} = <b>${d.saf} maund</b><br>
+  Rate: Rs${d.rate} | Total: <b>Rs${d.total}</b><br>
+  Kiraya: ${d.kiraya} | Mazdoori: ${d.mazdoori}<br>
+  Advance: ${d.advance} | Diye: ${d.paid}<br>
+  <span class="total">Baki dene: Rs${d.baki}</span>
+  <button class="wa" onclick="window.open('https://wa.me/${d.phone}?text=${msg}')">WhatsApp Bhejo</button>
+  <button class="del" onclick="del(${i})">Delete</button></div>`;
+ });
+ list.innerHTML=html||'<div class="card">Koi hisab nahi hai</div>';
+ grand.innerText=`Total Saf Wazan: ${tw} maund | Total Baki: Rs${tb}`;
+}
+function del(i){if(confirm('Delete kar dun?')){data.splice(i,1);localStorage.setItem('ganna',JSON.stringify(data));show()}}
+function csv(){
+ let s='Naam,Gaon,Date,Wazan,Katoti,Saf,Rate,Total,Baki\n'+data.map(d=>[d.name,d.village,d.date,d.weight,d.katoti,d.saf,d.rate,d.total,d.baki].join(',')).join('\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s]));a.download='ganna-hisab.csv';a.click();
+}
+show();
+</script>
+</body>
+</html>
